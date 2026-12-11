@@ -1,35 +1,78 @@
-# Le tableau de bord de Marelo.
+# La mise en page du tableau de bord.
 #
-# CE FICHIER DOIT EXISTER DANS LE DEPOT, et ce n'est pas un detail de gout.
-# Homepage appelle `checkAndCopyConfig` a chaque lecture : si le fichier
-# manque, il le COPIE depuis son squelette. Sur Vercel le disque est en
-# lecture seule, donc cette copie echoue et la page tombe. Les fichiers
-# livres ici font qu'il n'a jamais rien a ecrire.
-
-title: Marelo
-description: Les taches, les erreurs, l audience
-headerStyle: boxed
-language: fr
-target: _blank
-
-# Les journaux partent dans la sortie standard, PAS dans un fichier.
+# UN ONGLET PAR PROJET, et une vue d'ensemble devant. C'est ce fichier qui
+# cree les onglets : Homepage n'en affiche QUE si au moins un groupe porte un
+# champ `tab`. Un groupe sans `tab` apparait sur TOUS les onglets , ce qui
+# n'est pas voulu ici, donc chaque groupe en porte un.
 #
-# Par defaut Homepage ecrit `config/logs/homepage.log` et le fait tourner a
-# 10 Mio. Deuxieme ecriture impossible sur Vercel. `LOG_TARGETS=stdout` dans
-# l'environnement le dit aussi ; ce chemin-la est la ceinture, au cas ou la
-# variable saute.
-logpath: /tmp
+# LES NOMS DE GROUPE DOIVENT CORRESPONDRE MOT POUR MOT a ceux de
+# `services.yaml`. Une faute de frappe ne provoque pas d'erreur : le groupe
+# tombe simplement hors des onglets et se retrouve en bas de page. C'est le
+# meme piege que les chemins de champs des tuiles , silencieux.
+#
+# Pas d'accent dans les noms de groupe : ils servent d'ancre d'URL
+# (`#marelo`), et le reste de ces fichiers s'en passe deja.
 
+title: Agensio
+description: Marelo, Vitrily, Agensio , l etat de tout au meme endroit
+
+headerStyle: clean
+statusStyle: dot
+hideVersion: true
+disableCollapse: false
+
+# L'ordre ci-dessous est l'ordre des onglets.
 layout:
-  Marelo:
-    style: rows
-    columns: 1
-  Audience:
-    style: row
-    columns: 3
-  Les tableaux de bord:
+  Sante des sites:
+    tab: Sante
     style: row
     columns: 4
-  Le produit:
+  Les taches de la nuit:
+    tab: Sante
     style: row
     columns: 3
+
+  Marelo en ligne:
+    tab: Marelo
+    style: row
+    columns: 4
+  Marelo mesure:
+    tab: Marelo
+    style: row
+    columns: 2
+  Marelo coulisses:
+    tab: Marelo
+    style: row
+    columns: 4
+
+  Vitrily en ligne:
+    tab: Vitrily
+    style: row
+    columns: 3
+  Vitrily mesure:
+    tab: Vitrily
+    style: row
+    columns: 2
+  Vitrily coulisses:
+    tab: Vitrily
+    style: row
+    columns: 4
+
+  Agensio en ligne:
+    tab: Agensio
+    style: row
+    columns: 3
+  Agensio coulisses:
+    tab: Agensio
+    style: row
+    columns: 3
+
+  Simon Agencement:
+    tab: Clients
+    style: row
+    columns: 3
+
+  Les outils:
+    tab: Outils
+    style: row
+    columns: 4

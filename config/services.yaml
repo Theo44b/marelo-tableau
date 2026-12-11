@@ -1,21 +1,74 @@
 # Les tuiles du tableau de bord.
 #
 # AUCUN SECRET ICI : ce fichier est versionne. Les jetons arrivent par
-# l'environnement, sous la forme `{{HOMEPAGE_VAR_X}}`, posee dans le
-# `docker-compose.yml` a cote.
+# l'environnement, sous la forme `{{HOMEPAGE_VAR_X}}`, posee sur le projet
+# Vercel `marelo-tableau`.
 #
-# Ni GlitchTip ni Umami n'ont de widget dedie dans Homepage , verifie le
-# 11/12/2026 sur la liste officielle. Les trois tuiles ci-dessous passent donc
-# par `customapi`, qui lit n'importe quel JSON et sait porter un en-tete
-# d'autorisation. C'est le meme mecanisme pour les trois.
+# LES `{{...}}` SE METTENT ENTRE QUOTES. Sans elles, YAML lit une accolade
+# ouvrante comme le debut d'un objet et refuse le fichier entier
+# (`found unhashable key`) : le tableau rend alors une page blanche, sans
+# message. Toutes les valeurs qui en contiennent en portent.
 #
-# LES CHEMINS DE CHAMPS SONT A VERIFIER AU PREMIER LANCEMENT. Ils suivent les
-# API documentees de GlitchTip (calquee sur celle de Sentry) et d'Umami, mais
-# une tuile vide veut dire « le chemin a change », pas « le service est
-# muet » : ouvrez l'URL a la main avant de conclure.
+# L'ORGANISATION SUIT LES ONGLETS DE `settings.yaml`. Un nom de groupe qui
+# ne correspond pas mot pour mot a une entree de `layout` ne declenche pas
+# d'erreur : le groupe tombe hors des onglets et atterrit en bas de page.
 
-- Marelo:
-    - Les taches de la nuit:
+# ---------------------------------------------------------------------------
+# ONGLET « SANTE » , CE QU'ON REGARDE EN PREMIER
+# ---------------------------------------------------------------------------
+#
+# `siteMonitor` fait une requete HEAD (puis GET si HEAD echoue) depuis le
+# serveur du tableau, et affiche le temps de reponse. IL NE DEMANDE AUCUN
+# JETON : c'est la seule mesure de ce tableau qui marche sans rien poser,
+# et c'est pour ca que la vue d'ensemble repose dessus.
+#
+# Ce qu'elle dit : « l'adresse repond ». Ce qu'elle ne dit pas : « le produit
+# fonctionne ». Pour Marelo, c'est la tuile des taches en dessous qui le dit.
+
+- Sante des sites:
+    - Marelo:
+        icon: mdi-baby-carriage
+        href: https://marelo.fr
+        description: Le site public
+        siteMonitor: https://marelo.fr
+    - Marelo, l application:
+        icon: mdi-cellphone
+        href: https://app.marelo.fr
+        description: Familles et creches
+        siteMonitor: https://app.marelo.fr
+    - Vitrily:
+        icon: mdi-storefront
+        href: https://vitrily.com
+        description: Le builder
+        siteMonitor: https://vitrily.com
+    - Agensio:
+        icon: mdi-robot
+        href: https://agensio.ai
+        description: Le site de la societe
+        siteMonitor: https://agensio.ai
+    - Les sites clients:
+        icon: mdi-web-box
+        href: https://vitrilysite.com
+        description: Le domaine qui sert les sites publies
+        siteMonitor: https://vitrily.vitrilysite.com
+    - La demo Marelo:
+        icon: mdi-test-tube
+        href: https://marelo.dev
+        description: Le bac a sable commercial
+        siteMonitor: https://marelo.dev
+    - La mesure d audience:
+        icon: mdi-chart-box
+        href: https://umami-ryty.vercel.app
+        description: Umami, auto-heberge
+        siteMonitor: https://umami-ryty.vercel.app
+    - Le suivi des erreurs:
+        icon: mdi-bug
+        href: https://glitchtip-web-production-c6a07fe4.up.railway.app
+        description: GlitchTip, auto-heberge sur Railway
+        siteMonitor: https://glitchtip-web-production-c6a07fe4.up.railway.app
+
+- Les taches de la nuit:
+    - Marelo, prelevements et recapitulatifs:
         icon: mdi-heart-pulse
         href: https://marelo.fr
         description: Prelevement 6 h, recapitulatif 6 h 30
@@ -24,7 +77,7 @@
           url: https://marelo.fr/api/sonde
           refreshInterval: 300000
           headers:
-            Authorization: Bearer {{HOMEPAGE_VAR_MARELO_CRON_SECRET}}
+            Authorization: 'Bearer {{HOMEPAGE_VAR_MARELO_CRON_SECRET}}'
           # LES CHEMINS VIENNENT DE `api/sonde.ts`, PAS D'UNE SUPPOSITION.
           #
           # La reponse est `{ ok, taches: [...], base: {...}, mesure_le }`.
@@ -34,8 +87,8 @@
           #
           # La premiere version ecrivait `taches.prelever.etat` et
           # `base.millisecondes` : la tuile se connectait bien, et affichait
-          # trois tirets. Un chemin faux ne fait pas d'erreur, il fait du vide
-          # , c'est pour ca qu'on les prend dans le code qui repond.
+          # trois tirets. Un chemin faux ne fait pas d'erreur, il fait du
+          # vide , c'est pour ca qu'on les prend dans le code qui repond.
           mappings:
             - field: taches.0.verdict
               label: Prelevement
@@ -48,48 +101,68 @@
             # quand son formateur de nombre n'aboutit pas. `suffix` est
             # documente pour le widget d'INFORMATION, pas pour celui d'un
             # service : la cle en trop suffit a faire echouer le formatage.
-            #
-            # Le texte brut ne peut pas echouer, et « Base (ms) » dit la meme
-            # chose que le suffixe.
             - field: base.duree_ms
               label: Base (ms)
 
+    # LA SONDE REND 503 DES QU'UNE TACHE A MANQUE SON TOUR, et c'est voulu :
+    # une surveillance lit un code, pas un corps de reponse. Homepage affiche
+    # alors la tuile en erreur, ce qui est exactement le signal cherche.
+    #
+    # UN TABLEAU DE BORD N'EST PAS UNE ALARME. La tuile ci-dessus montre
+    # l'etat des taches QUAND ON REGARDE. Or la panne de novembre est
+    # precisement celle que personne ne regardait : les deux taches de 6 h
+    # n'avaient jamais tourne, et on l'a appris des semaines plus tard. Le
+    # guetteur qui previent sans qu'on ouvre rien reste a poser (Healthchecks,
+    # plus trois lignes de ping dans `api/prelever.ts` et
+    # `api/recapitulatif.ts`).
 
 # ---------------------------------------------------------------------------
-# PAS ENCORE BRANCHE , ET C'EST DIT PLUTOT QUE SUBI
+# ONGLET « MARELO »
 # ---------------------------------------------------------------------------
-#
-# Ces tuiles rendent une erreur parce qu'il leur manque un jeton ou un
-# compte, pas parce que quelque chose va mal. Les laisser en haut, a cote de
-# ce qui marche, revenait a montrer quatre barres rouges tous les matins :
-# au troisieme matin on ne les lit plus, et le jour ou l'une dit vrai, on ne
-# la voit pas non plus.
-#
-# Elles descendent donc ici, et leur description dit ce qui manque.
-- Pas encore branche:
+
+- Marelo en ligne:
+    - Le site:
+        icon: mdi-web
+        href: https://marelo.fr
+        description: Ce que trouve une famille qui cherche une place
+        siteMonitor: https://marelo.fr
+    - L application:
+        icon: mdi-cellphone
+        href: https://app.marelo.fr
+        description: Le portail des familles
+        siteMonitor: https://app.marelo.fr
+    - L espace gestion:
+        icon: mdi-view-dashboard
+        href: https://app.marelo.fr/gestion
+        description: Ce que voit une gestionnaire
+        siteMonitor: https://app.marelo.fr/gestion
+    - La demo:
+        icon: mdi-test-tube
+        href: https://marelo.dev
+        description: Le bac a sable, sans donnees reelles
+        siteMonitor: https://marelo.dev
+
+- Marelo mesure:
     # Umami tourne sur Vercel et mesure quatre sites. Marelo est servi sous
     # `/stats/`, un proxy du meme domaine : c'est ce qui le rend invisible aux
     # bloqueurs de publicite, et c'est tenu par `test/statsMasque.test.ts`.
-    - Marelo, 24 h:
+    - Audience sur 24 h:
         icon: mdi-chart-line
         href: https://umami-ryty.vercel.app
-        description: Il manque HOMEPAGE_VAR_UMAMI_JETON sur ce projet
+        description: Vues, visiteurs, rebonds
         widget:
           type: customapi
           # DEUX CHOSES ETAIENT FAUSSES ICI, MESUREES CONTRE L'INSTANCE.
           #
           # 1. SANS PERIODE, UMAMI REND 400 : « Either startAt+endAt,
-          #    startDate+endDate, or period must be provided ». L'URL n'en
-          #    portait aucune. `period=24h` est la seule des trois qu'un
-          #    fichier YAML peut ecrire , les deux autres demandent de
-          #    calculer des horodatages, ce que Homepage ne sait pas faire.
+          #    startDate+endDate, or period must be provided ». `period=24h`
+          #    est la seule des trois qu'un fichier YAML puisse ecrire , les
+          #    deux autres demandent de calculer des horodatages.
           #
           # 2. `x-umami-api-key` EST UN EN-TETE D'UMAMI CLOUD. Celui-ci est
-          #    auto-heberge : la documentation dit `Authorization: Bearer`,
-          #    avec le jeton rendu par `/api/auth/login` ou la cle d'API des
-          #    versions recentes. L'ancien en-tete donnait 401 quoi qu'on
-          #    mette dedans.
-          url: https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_MARELO}}/stats?period=24h
+          #    auto-heberge : la documentation dit `Authorization: Bearer`.
+          #    L'ancien en-tete donnait 401 quoi qu'on mette dedans.
+          url: 'https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_MARELO}}/stats?period=24h'
           refreshInterval: 600000
           headers:
             Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
@@ -104,100 +177,31 @@
               label: Rebonds
               format: number
 
-    - Le guetteur:
-        icon: mdi-alarm-light
-        href: https://healthchecks.io
-        description: Healthchecks , le compte reste a creer, et le ping a poser
-        widget:
-          type: healthchecks
-          url: https://healthchecks.io
-          key: '{{HOMEPAGE_VAR_HEALTHCHECKS_JETON}}'
-
-    # UN TABLEAU DE BORD N'EST PAS UNE ALARME, ET C'EST TOUT LE SUJET.
-    #
-    # La tuile au-dessus montre l'etat des taches QUAND ON REGARDE. Or la
-    # panne de novembre est precisement celle que personne ne regardait : les
-    # deux taches de 6 h n'avaient jamais tourne, et on l'a appris des
-    # semaines plus tard.
-    #
-    # Healthchecks fait l'inverse : c'est la TACHE qui le previent quand elle
-    # a fini. Si le signal ne vient pas a l'heure dite, il envoie un courriel
-    # sans que personne ait rien ouvert. C'est le seul des quatre guetteurs
-    # que Homepage sait afficher nativement ET qui attrape « la tache n'a pas
-    # tourne du tout » , un guetteur qui INTERROGE la sonde ne voit, lui, que
-    # ce que la sonde veut bien dire.
-    #
-    # L'autre raison est bete et decisive : la sonde exige un en-tete
-    # `Authorization: Bearer`, et aucune porte par parametre d'URL. Les
-    # paliers gratuits qui savent poser un en-tete se comptent sur une main.
-    #
-    # IL MANQUE TROIS LIGNES DANS CHAQUE TACHE pour que ca marche : un appel
-    # a l'adresse de ping a la fin de `api/prelever.ts` et de
-    # `api/recapitulatif.ts`. Tant qu'elles n'y sont pas, cette tuile reste
-    # vide , et c'est honnete, parce que rien ne surveille encore.
-
-    # LA SONDE REND 503 DES QU'UNE TACHE A MANQUE SON TOUR, et c'est voulu :
-    # une surveillance lit un code, pas un corps de reponse. Homepage affiche
-    # alors la tuile en erreur, ce qui est exactement le signal cherche.
-
-    - Erreurs:
+    - Erreurs non resolues:
         icon: mdi-bug
-        href: https://app.glitchtip.com
-        description: GlitchTip , le compte reste a creer
+        href: https://glitchtip-web-production-c6a07fe4.up.railway.app
+        description: GlitchTip, instance Railway
         widget:
           type: customapi
-          url: https://app.glitchtip.com/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=100
+          url: 'https://glitchtip-web-production-c6a07fe4.up.railway.app/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=100'
           refreshInterval: 300000
           headers:
-            Authorization: Bearer {{HOMEPAGE_VAR_GLITCHTIP_JETON}}
+            Authorization: 'Bearer {{HOMEPAGE_VAR_GLITCHTIP_JETON}}'
           mappings:
             # Sans `field`, le format `size` compte les elements du tableau
             # rendu a la racine. C'est le nombre d'erreurs non resolues.
             - label: Non resolues
               format: size
 
-    - Les dernieres erreurs:
-        icon: mdi-format-list-bulleted
-        href: https://app.glitchtip.com
-        description: Les cinq plus recentes , meme compte GlitchTip
-        widget:
-          type: customapi
-          url: https://app.glitchtip.com/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=5
-          refreshInterval: 300000
-          display: dynamic-list
-          headers:
-            Authorization: Bearer {{HOMEPAGE_VAR_GLITCHTIP_JETON}}
-          mappings:
-            name: title
-            label: count
-            limit: 5
-            target: '{permalink}'
-
-- Les tableaux de bord:
+- Marelo coulisses:
     - Vercel:
         icon: vercel.png
-        href: https://vercel.com/theo44bs-projects
+        href: https://vercel.com/theo44bs-projects/pouce-maquette
         description: Deploiements et journaux
     - Supabase:
         icon: supabase.png
         href: https://supabase.com/dashboard/project/yhxfnthgxgupvctgcocf
         description: Base, authentification, stockage
-    - App Store Connect:
-        icon: mdi-apple
-        href: https://appstoreconnect.apple.com
-        description: Soumissions et TestFlight
-    - Umami:
-        icon: mdi-chart-box
-        href: https://umami-ryty.vercel.app
-        description: Les quatre sites mesures
-    - Google Play Console:
-        icon: mdi-google-play
-        href: https://play.google.com/console
-        description: L application Android, et ses deux pistes
-    - Portail developpeur Apple:
-        icon: mdi-apple
-        href: https://developer.apple.com/account/resources/certificates/list
-        description: Identifiants, certificats, profils, appareils
     - Le depot:
         icon: mdi-github
         href: https://github.com/Theo44b/pouce-maquette
@@ -206,6 +210,18 @@
         icon: mdi-cog-play
         href: https://github.com/Theo44b/pouce-maquette/actions
         description: iOS, Android , lances a la main, et c est voulu
+    - App Store Connect:
+        icon: mdi-apple
+        href: https://appstoreconnect.apple.com
+        description: Soumissions et TestFlight
+    - Google Play Console:
+        icon: mdi-google-play
+        href: https://play.google.com/console
+        description: L application Android, et ses deux pistes
+    - Portail developpeur Apple:
+        icon: mdi-apple
+        href: https://developer.apple.com/account/resources/certificates/list
+        description: Identifiants, certificats, profils, appareils
     - Stripe:
         icon: mdi-credit-card
         href: https://dashboard.stripe.com
@@ -215,18 +231,148 @@
         href: https://resend.com/emails
         description: Les courriels partis, et ceux qui ont rebondi
 
-- Le produit:
-    # Les adresses qu'on ouvre pour VOIR ce qu'un client voit, et non pour
-    # administrer. Elles vivent a part pour cette raison.
+# ---------------------------------------------------------------------------
+# ONGLET « VITRILY »
+# ---------------------------------------------------------------------------
+
+- Vitrily en ligne:
+    - Le builder:
+        icon: mdi-storefront
+        href: https://vitrily.com
+        description: L application et le site marchand
+        siteMonitor: https://vitrily.com
+    - Un site publie:
+        icon: mdi-web-box
+        href: https://vitrily.vitrilysite.com
+        description: Le domaine qui sert les sites des clients
+        siteMonitor: https://vitrily.vitrilysite.com
+    - theobouchet.fr:
+        icon: mdi-account-box
+        href: https://theobouchet.fr
+        description: Servi par le meme projet
+        siteMonitor: https://theobouchet.fr
+
+- Vitrily mesure:
+    # L'identifiant du site dans Umami reste a poser : il faut le lire dans
+    # Umami, onglet du site, puis le mettre dans la variable ci-dessous.
+    - Audience sur 24 h:
+        icon: mdi-chart-line
+        href: https://umami-ryty.vercel.app
+        description: Il manque HOMEPAGE_VAR_UMAMI_SITE_VITRILY
+        widget:
+          type: customapi
+          url: 'https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_VITRILY}}/stats?period=24h'
+          refreshInterval: 600000
+          headers:
+            Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
+          mappings:
+            - field: pageviews.value
+              label: Vues
+              format: number
+            - field: visitors.value
+              label: Visiteurs
+              format: number
+
+- Vitrily coulisses:
+    - Vercel:
+        icon: vercel.png
+        href: https://vercel.com/theo44bs-projects/vitrio
+        description: Le projet s appelle encore vitrio
+    - Supabase:
+        icon: supabase.png
+        href: https://supabase.com/dashboard/project/tvscadxohkcabwjtdalr
+        description: Base et rate-limit
+    - Stripe:
+        icon: mdi-credit-card
+        href: https://dashboard.stripe.com
+        description: Compte Vitrily, 99 par an
+    - OVH:
+        icon: mdi-dns
+        href: https://www.ovh.com/manager/
+        description: Les domaines achetes pour les clients
+
+# ---------------------------------------------------------------------------
+# ONGLET « AGENSIO »
+# ---------------------------------------------------------------------------
+
+- Agensio en ligne:
     - Le site:
-        icon: mdi-web
-        href: https://marelo.fr
-        description: Ce que trouve une famille qui cherche une place
-    - L application:
-        icon: mdi-cellphone
-        href: https://app.marelo.fr
-        description: Le portail des familles et des creches
-    - Le tableau de bord de la creche:
-        icon: mdi-view-dashboard
-        href: https://app.marelo.fr/gestion
-        description: Ce que voit une gestionnaire en se connectant
+        icon: mdi-robot
+        href: https://agensio.ai
+        description: La societe et sa plateforme
+        siteMonitor: https://agensio.ai
+    - La page status:
+        icon: mdi-traffic-light
+        href: https://status.agensio.ai
+        description: Suspendue depuis le 2 novembre
+        siteMonitor: https://status.agensio.ai
+
+- Agensio coulisses:
+    - Vercel:
+        icon: vercel.png
+        href: https://vercel.com/theo44bs-projects/agent-saas
+        description: Le projet s appelle agent-saas
+    - Le dossier:
+        icon: mdi-file-document
+        href: https://vercel.com/theo44bs-projects/dossier-agensio
+        description: Le dossier de levee
+    - Qonto:
+        icon: mdi-bank
+        href: https://app.qonto.com
+        description: Le compte de la societe
+
+# ---------------------------------------------------------------------------
+# ONGLET « CLIENTS »
+# ---------------------------------------------------------------------------
+
+- Simon Agencement:
+    - Le site:
+        icon: mdi-hammer
+        href: https://simon-agencement.vitrilysite.com
+        description: Publie avec Vitrily
+        siteMonitor: https://simon-agencement.vitrilysite.com
+    - L outil de devis:
+        icon: mdi-calculator
+        href: https://devis-simon-agencement-one.vercel.app
+        description: Quinze outils vers un seul, plan en trois etapes
+        siteMonitor: https://devis-simon-agencement-one.vercel.app
+
+# ---------------------------------------------------------------------------
+# ONGLET « OUTILS »
+# ---------------------------------------------------------------------------
+
+- Les outils:
+    - Umami:
+        icon: mdi-chart-box
+        href: https://umami-ryty.vercel.app
+        description: La mesure d audience des quatre sites
+        siteMonitor: https://umami-ryty.vercel.app
+    - GlitchTip:
+        icon: mdi-bug
+        href: https://glitchtip-web-production-c6a07fe4.up.railway.app
+        description: Le suivi des erreurs, auto-heberge
+        siteMonitor: https://glitchtip-web-production-c6a07fe4.up.railway.app
+    - Railway:
+        icon: mdi-train
+        href: https://railway.com/project/f3b22d9f-872e-4488-a502-4ddba59f8f00
+        description: GlitchTip, Postgres et Redis
+    - Vercel:
+        icon: vercel.png
+        href: https://vercel.com/theo44bs-projects
+        description: Les neuf projets
+    - Supabase:
+        icon: supabase.png
+        href: https://supabase.com/dashboard/projects
+        description: Les bases de Marelo et de Vitrily
+    - Stripe:
+        icon: mdi-credit-card
+        href: https://dashboard.stripe.com
+        description: Les deux comptes
+    - Resend:
+        icon: mdi-email-fast
+        href: https://resend.com/emails
+        description: Les courriels partis
+    - Le tableau lui-meme:
+        icon: mdi-view-dashboard-variant
+        href: https://github.com/Theo44b/marelo-tableau
+        description: Ce tableau, son code et sa configuration
