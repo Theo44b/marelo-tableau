@@ -25,12 +25,23 @@
           refreshInterval: 300000
           headers:
             Authorization: Bearer {{HOMEPAGE_VAR_MARELO_CRON_SECRET}}
+          # LES CHEMINS VIENNENT DE `api/sonde.ts`, PAS D'UNE SUPPOSITION.
+          #
+          # La reponse est `{ ok, taches: [...], base: {...}, mesure_le }`.
+          # `taches` est un TABLEAU, dans l'ordre de la constante `TACHES` ,
+          # prelevement d'abord, recapitulatif ensuite , et chaque entree
+          # porte `verdict`, pas `etat`. La base porte `duree_ms`.
+          #
+          # La premiere version ecrivait `taches.prelever.etat` et
+          # `base.millisecondes` : la tuile se connectait bien, et affichait
+          # trois tirets. Un chemin faux ne fait pas d'erreur, il fait du vide
+          # , c'est pour ca qu'on les prend dans le code qui repond.
           mappings:
-            - field: taches.prelever.etat
+            - field: taches.0.verdict
               label: Prelevement
-            - field: taches.recapitulatif.etat
+            - field: taches.1.verdict
               label: Recapitulatif
-            - field: base.millisecondes
+            - field: base.duree_ms
               label: Base
               format: number
               suffix: ' ms'
