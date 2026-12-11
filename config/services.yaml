@@ -89,11 +89,41 @@
           # `base.millisecondes` : la tuile se connectait bien, et affichait
           # trois tirets. Un chemin faux ne fait pas d'erreur, il fait du
           # vide , c'est pour ca qu'on les prend dans le code qui repond.
+          # LES VERDICTS SONT DES IDENTIFIANTS, PAS DU TEXTE A MONTRER.
+          #
+          # `api/sonde.ts` rend `a_jour`, `en_retard`, `jamais`, `echouee`
+          # ou `inconnu`. Affiches tels quels, ils donnaient « a_jour » avec
+          # son tiret bas sur le tableau. `remap` les traduit a l'affichage
+          # SANS toucher a ce que la sonde repond : le code reste lisible par
+          # une machine, la tuile reste lisible par un humain. `any: true`
+          # couvre `inconnu` et tout verdict futur.
           mappings:
             - field: taches.0.verdict
               label: Prelevement
+              remap:
+                - value: a_jour
+                  to: A jour
+                - value: en_retard
+                  to: En retard
+                - value: jamais
+                  to: Jamais lancee
+                - value: echouee
+                  to: Echouee
+                - any: true
+                  to: Inconnu
             - field: taches.1.verdict
               label: Recapitulatif
+              remap:
+                - value: a_jour
+                  to: A jour
+                - value: en_retard
+                  to: En retard
+                - value: jamais
+                  to: Jamais lancee
+                - value: echouee
+                  to: Echouee
+                - any: true
+                  to: Inconnu
             # NI `format`, NI `suffix` : L'UNITE EST DANS L'ETIQUETTE.
             #
             # Les deux verdicts ci-dessus s'affichaient, et celui-ci rendait
