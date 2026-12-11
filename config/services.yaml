@@ -54,10 +54,60 @@
             - field: base.duree_ms
               label: Base (ms)
 
+
+# ---------------------------------------------------------------------------
+# PAS ENCORE BRANCHE , ET C'EST DIT PLUTOT QUE SUBI
+# ---------------------------------------------------------------------------
+#
+# Ces tuiles rendent une erreur parce qu'il leur manque un jeton ou un
+# compte, pas parce que quelque chose va mal. Les laisser en haut, a cote de
+# ce qui marche, revenait a montrer quatre barres rouges tous les matins :
+# au troisieme matin on ne les lit plus, et le jour ou l'une dit vrai, on ne
+# la voit pas non plus.
+#
+# Elles descendent donc ici, et leur description dit ce qui manque.
+- Pas encore branche:
+    # Umami tourne sur Vercel et mesure quatre sites. Marelo est servi sous
+    # `/stats/`, un proxy du meme domaine : c'est ce qui le rend invisible aux
+    # bloqueurs de publicite, et c'est tenu par `test/statsMasque.test.ts`.
+    - Marelo, 24 h:
+        icon: mdi-chart-line
+        href: https://umami-ryty.vercel.app
+        description: Il manque HOMEPAGE_VAR_UMAMI_JETON sur ce projet
+        widget:
+          type: customapi
+          # DEUX CHOSES ETAIENT FAUSSES ICI, MESUREES CONTRE L'INSTANCE.
+          #
+          # 1. SANS PERIODE, UMAMI REND 400 : « Either startAt+endAt,
+          #    startDate+endDate, or period must be provided ». L'URL n'en
+          #    portait aucune. `period=24h` est la seule des trois qu'un
+          #    fichier YAML peut ecrire , les deux autres demandent de
+          #    calculer des horodatages, ce que Homepage ne sait pas faire.
+          #
+          # 2. `x-umami-api-key` EST UN EN-TETE D'UMAMI CLOUD. Celui-ci est
+          #    auto-heberge : la documentation dit `Authorization: Bearer`,
+          #    avec le jeton rendu par `/api/auth/login` ou la cle d'API des
+          #    versions recentes. L'ancien en-tete donnait 401 quoi qu'on
+          #    mette dedans.
+          url: https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_MARELO}}/stats?period=24h
+          refreshInterval: 600000
+          headers:
+            Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
+          mappings:
+            - field: pageviews.value
+              label: Vues
+              format: number
+            - field: visitors.value
+              label: Visiteurs
+              format: number
+            - field: bounces.value
+              label: Rebonds
+              format: number
+
     - Le guetteur:
         icon: mdi-alarm-light
         href: https://healthchecks.io
-        description: Healthchecks , il crie quand une tache ne passe pas
+        description: Healthchecks , le compte reste a creer, et le ping a poser
         widget:
           type: healthchecks
           url: https://healthchecks.io
@@ -93,7 +143,7 @@
     - Erreurs:
         icon: mdi-bug
         href: https://app.glitchtip.com
-        description: GlitchTip , ce qui a casse chez un client
+        description: GlitchTip , le compte reste a creer
         widget:
           type: customapi
           url: https://app.glitchtip.com/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=100
@@ -109,7 +159,7 @@
     - Les dernieres erreurs:
         icon: mdi-format-list-bulleted
         href: https://app.glitchtip.com
-        description: Les cinq plus recentes, cliquables
+        description: Les cinq plus recentes , meme compte GlitchTip
         widget:
           type: customapi
           url: https://app.glitchtip.com/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=5
@@ -122,44 +172,6 @@
             label: count
             limit: 5
             target: '{permalink}'
-
-- Audience:
-    # Umami tourne sur Vercel et mesure quatre sites. Marelo est servi sous
-    # `/stats/`, un proxy du meme domaine : c'est ce qui le rend invisible aux
-    # bloqueurs de publicite, et c'est tenu par `test/statsMasque.test.ts`.
-    - Marelo, 24 h:
-        icon: mdi-chart-line
-        href: https://umami-ryty.vercel.app
-        description: Vues et visiteurs du jour
-        widget:
-          type: customapi
-          # DEUX CHOSES ETAIENT FAUSSES ICI, MESUREES CONTRE L'INSTANCE.
-          #
-          # 1. SANS PERIODE, UMAMI REND 400 : « Either startAt+endAt,
-          #    startDate+endDate, or period must be provided ». L'URL n'en
-          #    portait aucune. `period=24h` est la seule des trois qu'un
-          #    fichier YAML peut ecrire , les deux autres demandent de
-          #    calculer des horodatages, ce que Homepage ne sait pas faire.
-          #
-          # 2. `x-umami-api-key` EST UN EN-TETE D'UMAMI CLOUD. Celui-ci est
-          #    auto-heberge : la documentation dit `Authorization: Bearer`,
-          #    avec le jeton rendu par `/api/auth/login` ou la cle d'API des
-          #    versions recentes. L'ancien en-tete donnait 401 quoi qu'on
-          #    mette dedans.
-          url: https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_MARELO}}/stats?period=24h
-          refreshInterval: 600000
-          headers:
-            Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
-          mappings:
-            - field: pageviews.value
-              label: Vues
-              format: number
-            - field: visitors.value
-              label: Visiteurs
-              format: number
-            - field: bounces.value
-              label: Rebonds
-              format: number
 
 - Les tableaux de bord:
     - Vercel:
