@@ -1,0 +1,161 @@
+# Les tuiles du tableau de bord.
+#
+# AUCUN SECRET ICI : ce fichier est versionne. Les jetons arrivent par
+# l'environnement, sous la forme `{{HOMEPAGE_VAR_X}}`, posee dans le
+# `docker-compose.yml` a cote.
+#
+# Ni GlitchTip ni Umami n'ont de widget dedie dans Homepage , verifie le
+# 11/12/2026 sur la liste officielle. Les trois tuiles ci-dessous passent donc
+# par `customapi`, qui lit n'importe quel JSON et sait porter un en-tete
+# d'autorisation. C'est le meme mecanisme pour les trois.
+#
+# LES CHEMINS DE CHAMPS SONT A VERIFIER AU PREMIER LANCEMENT. Ils suivent les
+# API documentees de GlitchTip (calquee sur celle de Sentry) et d'Umami, mais
+# une tuile vide veut dire « le chemin a change », pas « le service est
+# muet » : ouvrez l'URL a la main avant de conclure.
+
+- Marelo:
+    - Les taches de la nuit:
+        icon: mdi-heart-pulse
+        href: https://marelo.fr
+        description: Prelevement 6 h, recapitulatif 6 h 30
+        widget:
+          type: customapi
+          url: https://marelo.fr/api/sonde
+          refreshInterval: 300000
+          headers:
+            Authorization: Bearer {{HOMEPAGE_VAR_MARELO_CRON_SECRET}}
+          mappings:
+            - field: taches.prelever.etat
+              label: Prelevement
+            - field: taches.recapitulatif.etat
+              label: Recapitulatif
+            - field: base.millisecondes
+              label: Base
+              format: number
+              suffix: ' ms'
+
+    - Le guetteur:
+        icon: mdi-alarm-light
+        href: https://healthchecks.io
+        description: Healthchecks , il crie quand une tache ne passe pas
+        widget:
+          type: healthchecks
+          url: https://healthchecks.io
+          key: '{{HOMEPAGE_VAR_HEALTHCHECKS_JETON}}'
+
+    # UN TABLEAU DE BORD N'EST PAS UNE ALARME, ET C'EST TOUT LE SUJET.
+    #
+    # La tuile au-dessus montre l'etat des taches QUAND ON REGARDE. Or la
+    # panne de novembre est precisement celle que personne ne regardait : les
+    # deux taches de 6 h n'avaient jamais tourne, et on l'a appris des
+    # semaines plus tard.
+    #
+    # Healthchecks fait l'inverse : c'est la TACHE qui le previent quand elle
+    # a fini. Si le signal ne vient pas a l'heure dite, il envoie un courriel
+    # sans que personne ait rien ouvert. C'est le seul des quatre guetteurs
+    # que Homepage sait afficher nativement ET qui attrape « la tache n'a pas
+    # tourne du tout » , un guetteur qui INTERROGE la sonde ne voit, lui, que
+    # ce que la sonde veut bien dire.
+    #
+    # L'autre raison est bete et decisive : la sonde exige un en-tete
+    # `Authorization: Bearer`, et aucune porte par parametre d'URL. Les
+    # paliers gratuits qui savent poser un en-tete se comptent sur une main.
+    #
+    # IL MANQUE TROIS LIGNES DANS CHAQUE TACHE pour que ca marche : un appel
+    # a l'adresse de ping a la fin de `api/prelever.ts` et de
+    # `api/recapitulatif.ts`. Tant qu'elles n'y sont pas, cette tuile reste
+    # vide , et c'est honnete, parce que rien ne surveille encore.
+
+    # LA SONDE REND 503 DES QU'UNE TACHE A MANQUE SON TOUR, et c'est voulu :
+    # une surveillance lit un code, pas un corps de reponse. Homepage affiche
+    # alors la tuile en erreur, ce qui est exactement le signal cherche.
+
+    - Erreurs:
+        icon: mdi-bug
+        href: https://app.glitchtip.com
+        description: GlitchTip , ce qui a casse chez un client
+        widget:
+          type: customapi
+          url: https://app.glitchtip.com/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=100
+          refreshInterval: 300000
+          headers:
+            Authorization: Bearer {{HOMEPAGE_VAR_GLITCHTIP_JETON}}
+          mappings:
+            # Sans `field`, le format `size` compte les elements du tableau
+            # rendu a la racine. C'est le nombre d'erreurs non resolues.
+            - label: Non resolues
+              format: size
+
+    - Les dernieres erreurs:
+        icon: mdi-format-list-bulleted
+        href: https://app.glitchtip.com
+        description: Les cinq plus recentes, cliquables
+        widget:
+          type: customapi
+          url: https://app.glitchtip.com/api/0/organizations/{{HOMEPAGE_VAR_GLITCHTIP_ORG}}/issues/?query=is%3Aunresolved&limit=5
+          refreshInterval: 300000
+          display: dynamic-list
+          headers:
+            Authorization: Bearer {{HOMEPAGE_VAR_GLITCHTIP_JETON}}
+          mappings:
+            name: title
+            label: count
+            limit: 5
+            target: '{permalink}'
+
+- Audience:
+    # Umami tourne sur Vercel et mesure quatre sites. Marelo est servi sous
+    # `/stats/`, un proxy du meme domaine : c'est ce qui le rend invisible aux
+    # bloqueurs de publicite, et c'est tenu par `test/statsMasque.test.ts`.
+    - Marelo, 24 h:
+        icon: mdi-chart-line
+        href: https://umami-ryty.vercel.app
+        description: Vues et visiteurs du jour
+        widget:
+          type: customapi
+          # DEUX CHOSES ETAIENT FAUSSES ICI, MESUREES CONTRE L'INSTANCE.
+          #
+          # 1. SANS PERIODE, UMAMI REND 400 : « Either startAt+endAt,
+          #    startDate+endDate, or period must be provided ». L'URL n'en
+          #    portait aucune. `period=24h` est la seule des trois qu'un
+          #    fichier YAML peut ecrire , les deux autres demandent de
+          #    calculer des horodatages, ce que Homepage ne sait pas faire.
+          #
+          # 2. `x-umami-api-key` EST UN EN-TETE D'UMAMI CLOUD. Celui-ci est
+          #    auto-heberge : la documentation dit `Authorization: Bearer`,
+          #    avec le jeton rendu par `/api/auth/login` ou la cle d'API des
+          #    versions recentes. L'ancien en-tete donnait 401 quoi qu'on
+          #    mette dedans.
+          url: https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_MARELO}}/stats?period=24h
+          refreshInterval: 600000
+          headers:
+            Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
+          mappings:
+            - field: pageviews.value
+              label: Vues
+              format: number
+            - field: visitors.value
+              label: Visiteurs
+              format: number
+            - field: bounces.value
+              label: Rebonds
+              format: number
+
+- Les tableaux de bord:
+    - Vercel:
+        icon: vercel.png
+        href: https://vercel.com/theo44bs-projects
+        description: Deploiements et journaux
+    - Supabase:
+        icon: supabase.png
+        href: https://supabase.com/dashboard/project/yhxfnthgxgupvctgcocf
+        description: Base, authentification, stockage
+    - App Store Connect:
+        icon: mdi-apple
+        href: https://appstoreconnect.apple.com
+        description: Soumissions et TestFlight
+    - Umami:
+        icon: mdi-chart-box
+        href: https://umami-ryty.vercel.app
+        description: Les quatre sites mesures

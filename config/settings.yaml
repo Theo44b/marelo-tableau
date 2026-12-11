@@ -1,0 +1,32 @@
+# Le tableau de bord de Marelo.
+#
+# CE FICHIER DOIT EXISTER DANS LE DEPOT, et ce n'est pas un detail de gout.
+# Homepage appelle `checkAndCopyConfig` a chaque lecture : si le fichier
+# manque, il le COPIE depuis son squelette. Sur Vercel le disque est en
+# lecture seule, donc cette copie echoue et la page tombe. Les fichiers
+# livres ici font qu'il n'a jamais rien a ecrire.
+
+title: Marelo
+description: Les taches, les erreurs, l audience
+headerStyle: boxed
+language: fr
+target: _blank
+
+# Les journaux partent dans la sortie standard, PAS dans un fichier.
+#
+# Par defaut Homepage ecrit `config/logs/homepage.log` et le fait tourner a
+# 10 Mio. Deuxieme ecriture impossible sur Vercel. `LOG_TARGETS=stdout` dans
+# l'environnement le dit aussi ; ce chemin-la est la ceinture, au cas ou la
+# variable saute.
+logpath: /tmp
+
+layout:
+  Marelo:
+    style: rows
+    columns: 1
+  Audience:
+    style: row
+    columns: 3
+  Les tableaux de bord:
+    style: row
+    columns: 4

@@ -1,0 +1,9 @@
+# Les bandeaux du haut. Volontairement nus : les chiffres qui comptent sont
+# dans les tuiles, et une rangee de widgets decoratifs les noierait.
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: long
+      timeStyle: short
+      hourCycle: h23
+      locale: fr
