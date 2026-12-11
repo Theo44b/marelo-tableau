@@ -16,6 +16,10 @@
 title: Agensio
 description: Marelo, Vitrily, Agensio , l etat de tout au meme endroit
 
+# Les quelques mots que Homepage ecrit lui-meme (etats, info-bulles) suivent
+# cette cle. Les noms de groupe et de tuile, eux, viennent de nos fichiers.
+language: fr
+
 headerStyle: clean
 statusStyle: dot
 hideVersion: true

@@ -1,9 +1,14 @@
 # Les bandeaux du haut. Volontairement nus : les chiffres qui comptent sont
 # dans les tuiles, et une rangee de widgets decoratifs les noierait.
+#
+# `locale` EST FRERE DE `format`, PAS SON ENFANT. Range dedans, il est ignore
+# en silence : l'heure restait juste (`hourCycle` est bien dans `format`),
+# mais la date s'ecrivait en anglais, « December 12, 2026 ». Meme piege que
+# les chemins de champs des tuiles : une cle mal placee ne fait pas d'erreur.
 - datetime:
     text_size: xl
+    locale: fr
     format:
       dateStyle: long
       timeStyle: short
       hourCycle: h23
-      locale: fr
