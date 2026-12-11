@@ -62,6 +62,10 @@ layout:
     tab: Agensio
     style: row
     columns: 3
+  Agensio mesure:
+    tab: Agensio
+    style: row
+    columns: 2
   Agensio coulisses:
     tab: Agensio
     style: row

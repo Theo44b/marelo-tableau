@@ -143,38 +143,66 @@
         siteMonitor: https://marelo.dev
 
 - Marelo mesure:
-    # Umami tourne sur Vercel et mesure quatre sites. Marelo est servi sous
-    # `/stats/`, un proxy du meme domaine : c'est ce qui le rend invisible aux
-    # bloqueurs de publicite, et c'est tenu par `test/statsMasque.test.ts`.
-    - Audience sur 24 h:
+    # TROIS CHOSES ETAIENT FAUSSES ICI, LES TROIS MESUREES CONTRE L'INSTANCE.
+    #
+    # 1. SANS PERIODE, UMAMI REND 400 : « Either startAt+endAt,
+    #    startDate+endDate, or period must be provided ». `period=24h` est la
+    #    seule des trois qu'un fichier YAML puisse ecrire , les deux autres
+    #    demandent de calculer des horodatages.
+    #
+    # 2. `x-umami-api-key` EST UN EN-TETE D'UMAMI CLOUD. Celui-ci est
+    #    auto-heberge : la documentation dit `Authorization: Bearer`.
+    #    L'ancien en-tete donnait 401 quoi qu'on mette dedans.
+    #
+    # 3. LA REPONSE EST PLATE, et c'est le piege le plus couteux des trois.
+    #    J'ecrivais `pageviews.value`, la forme des anciennes versions
+    #    d'Umami. Celle-ci rend `{"pageviews":29,"visitors":7,"bounces":6,
+    #    "visits":8,"totaltime":177,"comparison":{...}}` , mesure du
+    #    11/12/2026 a 16 h sur le site Marelo. Un chemin faux n'est pas une
+    #    erreur : la tuile se serait connectee, aurait recu 200, et aurait
+    #    affiche trois tirets. Les champs sont donc NUS.
+    #
+    # LES IDENTIFIANTS DE SITE SONT EN CLAIR, et ce n'est pas un oubli : ils
+    # sont dans le script de mesure de chaque page publique, donc deja lisibles
+    # par n'importe qui. Les mettre en variable ajoutait quatre secrets a poser
+    # pour cacher ce qui ne l'est pas.
+    - Audience de marelo.fr:
         icon: mdi-chart-line
         href: https://umami-ryty.vercel.app
-        description: Vues, visiteurs, rebonds
+        description: Le site public, sur 24 h
         widget:
           type: customapi
-          # DEUX CHOSES ETAIENT FAUSSES ICI, MESUREES CONTRE L'INSTANCE.
-          #
-          # 1. SANS PERIODE, UMAMI REND 400 : « Either startAt+endAt,
-          #    startDate+endDate, or period must be provided ». `period=24h`
-          #    est la seule des trois qu'un fichier YAML puisse ecrire , les
-          #    deux autres demandent de calculer des horodatages.
-          #
-          # 2. `x-umami-api-key` EST UN EN-TETE D'UMAMI CLOUD. Celui-ci est
-          #    auto-heberge : la documentation dit `Authorization: Bearer`.
-          #    L'ancien en-tete donnait 401 quoi qu'on mette dedans.
-          url: 'https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_MARELO}}/stats?period=24h'
+          url: 'https://umami-ryty.vercel.app/api/websites/1e76905b-5a18-4dc5-bea0-9b25d3b4f3a5/stats?period=24h'
           refreshInterval: 600000
           headers:
             Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
           mappings:
-            - field: pageviews.value
-              label: Vues
-              format: number
-            - field: visitors.value
+            - field: visitors
               label: Visiteurs
               format: number
-            - field: bounces.value
+            - field: pageviews
+              label: Vues
+              format: number
+            - field: bounces
               label: Rebonds
+              format: number
+
+    - Audience de l application:
+        icon: mdi-chart-timeline-variant
+        href: https://umami-ryty.vercel.app
+        description: app.marelo.fr, sur 24 h
+        widget:
+          type: customapi
+          url: 'https://umami-ryty.vercel.app/api/websites/c6bf6dbc-964e-4d52-8cc8-acaffde66ab8/stats?period=24h'
+          refreshInterval: 600000
+          headers:
+            Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
+          mappings:
+            - field: visitors
+              label: Visiteurs
+              format: number
+            - field: pageviews
+              label: Vues
               format: number
 
     - Erreurs non resolues:
@@ -253,24 +281,25 @@
         siteMonitor: https://theobouchet.fr
 
 - Vitrily mesure:
-    # L'identifiant du site dans Umami reste a poser : il faut le lire dans
-    # Umami, onglet du site, puis le mettre dans la variable ci-dessous.
-    - Audience sur 24 h:
+    - Audience de vitrily.com:
         icon: mdi-chart-line
         href: https://umami-ryty.vercel.app
-        description: Il manque HOMEPAGE_VAR_UMAMI_SITE_VITRILY
+        description: Le builder, sur 24 h
         widget:
           type: customapi
-          url: 'https://umami-ryty.vercel.app/api/websites/{{HOMEPAGE_VAR_UMAMI_SITE_VITRILY}}/stats?period=24h'
+          url: 'https://umami-ryty.vercel.app/api/websites/db045931-74a7-4fbb-a40c-48b513b52d68/stats?period=24h'
           refreshInterval: 600000
           headers:
             Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
           mappings:
-            - field: pageviews.value
+            - field: visitors
+              label: Visiteurs
+              format: number
+            - field: pageviews
               label: Vues
               format: number
-            - field: visitors.value
-              label: Visiteurs
+            - field: bounces
+              label: Rebonds
               format: number
 
 - Vitrily coulisses:
@@ -306,6 +335,25 @@
         href: https://status.agensio.ai
         description: Suspendue depuis le 2 novembre
         siteMonitor: https://status.agensio.ai
+
+- Agensio mesure:
+    - Audience de agensio.ai:
+        icon: mdi-chart-line
+        href: https://umami-ryty.vercel.app
+        description: Le site de la societe, sur 24 h
+        widget:
+          type: customapi
+          url: 'https://umami-ryty.vercel.app/api/websites/0480e381-6605-4a7a-9dcf-46f13e1173c6/stats?period=24h'
+          refreshInterval: 600000
+          headers:
+            Authorization: 'Bearer {{HOMEPAGE_VAR_UMAMI_JETON}}'
+          mappings:
+            - field: visitors
+              label: Visiteurs
+              format: number
+            - field: pageviews
+              label: Vues
+              format: number
 
 - Agensio coulisses:
     - Vercel:
