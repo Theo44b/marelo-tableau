@@ -41,10 +41,18 @@
               label: Prelevement
             - field: taches.1.verdict
               label: Recapitulatif
+            # NI `format`, NI `suffix` : L'UNITE EST DANS L'ETIQUETTE.
+            #
+            # Les deux verdicts ci-dessus s'affichaient, et celui-ci rendait
+            # « common.number ms » , la cle de traduction que Homepage montre
+            # quand son formateur de nombre n'aboutit pas. `suffix` est
+            # documente pour le widget d'INFORMATION, pas pour celui d'un
+            # service : la cle en trop suffit a faire echouer le formatage.
+            #
+            # Le texte brut ne peut pas echouer, et « Base (ms) » dit la meme
+            # chose que le suffixe.
             - field: base.duree_ms
-              label: Base
-              format: number
-              suffix: ' ms'
+              label: Base (ms)
 
     - Le guetteur:
         icon: mdi-alarm-light
