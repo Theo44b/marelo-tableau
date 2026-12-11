@@ -190,3 +190,43 @@
         icon: mdi-chart-box
         href: https://umami-ryty.vercel.app
         description: Les quatre sites mesures
+    - Google Play Console:
+        icon: mdi-google-play
+        href: https://play.google.com/console
+        description: L application Android, et ses deux pistes
+    - Portail developpeur Apple:
+        icon: mdi-apple
+        href: https://developer.apple.com/account/resources/certificates/list
+        description: Identifiants, certificats, profils, appareils
+    - Le depot:
+        icon: mdi-github
+        href: https://github.com/Theo44b/pouce-maquette
+        description: Code, branches, demandes de fusion
+    - Les ateliers:
+        icon: mdi-cog-play
+        href: https://github.com/Theo44b/pouce-maquette/actions
+        description: iOS, Android , lances a la main, et c est voulu
+    - Stripe:
+        icon: mdi-credit-card
+        href: https://dashboard.stripe.com
+        description: Prelevements SEPA et mandats
+    - Resend:
+        icon: mdi-email-fast
+        href: https://resend.com/emails
+        description: Les courriels partis, et ceux qui ont rebondi
+
+- Le produit:
+    # Les adresses qu'on ouvre pour VOIR ce qu'un client voit, et non pour
+    # administrer. Elles vivent a part pour cette raison.
+    - Le site:
+        icon: mdi-web
+        href: https://marelo.fr
+        description: Ce que trouve une famille qui cherche une place
+    - L application:
+        icon: mdi-cellphone
+        href: https://app.marelo.fr
+        description: Le portail des familles et des creches
+    - Le tableau de bord de la creche:
+        icon: mdi-view-dashboard
+        href: https://app.marelo.fr/gestion
+        description: Ce que voit une gestionnaire en se connectant

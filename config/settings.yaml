@@ -30,3 +30,6 @@ layout:
   Les tableaux de bord:
     style: row
     columns: 4
+  Le produit:
+    style: row
+    columns: 3
